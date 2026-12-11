@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace FocusMute;
@@ -28,8 +28,34 @@ internal sealed class FocusMuter : IDisposable
     /// <summary>最近一次掃描到正在使用音訊的程式（正規化名稱）。</summary>
     public IReadOnlySet<string> AudioProcessNames { get; private set; } = new HashSet<string>();
 
+    // 記錄「由本程式靜音」的工作階段；程式被強制結束或當掉後，下次啟動仍能接手解除靜音
+    private static readonly string StateFile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FocusMute", "muted.txt");
+
+    private void LoadState()
+    {
+        try
+        {
+            if (File.Exists(StateFile))
+                _mutedByUs.UnionWith(File.ReadAllLines(StateFile).Where(l => l.Length > 0));
+        }
+        catch { }
+    }
+
+    private void SaveState()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(StateFile)!);
+            File.WriteAllLines(StateFile, _mutedByUs);
+        }
+        catch { }
+    }
+
     public FocusMuter()
     {
+        LoadState();
+
         _hookProc = (_, _, _, _, _, _, _) => _wake.Set();
         _hook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero,
             _hookProc, 0, 0, WINEVENT_OUTOFCONTEXT);
@@ -65,6 +91,7 @@ internal sealed class FocusMuter : IDisposable
         string? foreground = enabled ? GetForegroundProcessName() : null;
         var nameCache = new Dictionary<uint, string?>();
         var seen = new HashSet<string>();
+        bool changed = false;
 
         bool ok = AudioSessions.ForEachSession((id, pid, volume) =>
         {
@@ -79,20 +106,21 @@ internal sealed class FocusMuter : IDisposable
             {
                 volume.GetMute(out int alreadyMuted);
                 if (alreadyMuted == 0 && volume.SetMute(1, ref EventContext) == 0)
-                    _mutedByUs.Add(id);
+                    changed |= _mutedByUs.Add(id);
             }
             else if (!shouldMute && ours)
             {
                 volume.SetMute(0, ref EventContext);
-                _mutedByUs.Remove(id);
+                changed |= _mutedByUs.Remove(id);
             }
         });
 
         if (ok)
         {
-            _mutedByUs.RemoveWhere(id => !seen.Contains(id));
+            changed |= _mutedByUs.RemoveWhere(id => !seen.Contains(id)) > 0;
             AudioProcessNames = nameCache.Values.OfType<string>().ToHashSet();
         }
+        if (changed) SaveState();
     }
 
     /// <summary>還原所有由本程式靜音的工作階段（在 MTA 執行緒上執行，可從任何執行緒呼叫）。</summary>
@@ -108,6 +136,7 @@ internal sealed class FocusMuter : IDisposable
                         volume.SetMute(0, ref EventContext);
                 });
                 _mutedByUs.Clear();
+                SaveState();
             }
         }) { IsBackground = true };
         t.SetApartmentState(ApartmentState.MTA);
