@@ -40,6 +40,8 @@ internal sealed class TrayApp : ApplicationContext
         _settings?.SyncFromConfig();
     }
 
+    public IReadOnlySet<string> AudioProcessNames => _muter.AudioProcessNames;
+
     public void ConfigChanged()
     {
         _config.Save();

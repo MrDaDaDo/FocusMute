@@ -198,11 +198,7 @@ internal sealed class SettingsForm : Form
                 catch { }
             }
         }
-        AudioSessions.ForEachSession((_, pid, _) =>
-        {
-            var n = FocusMuter.GetProcessName(pid);
-            if (n != null) names.Add(n);
-        });
+        names.UnionWith(_app.AudioProcessNames); // 背景執行緒最近一次的掃描結果
         names.Remove(self);
 
         var titles = GetWindowTitles();
