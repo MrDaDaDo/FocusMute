@@ -14,6 +14,8 @@ A small Windows tray tool: pick a list of programs, and FocusMute **mutes them w
 - Only unmutes what FocusMute itself muted — programs you muted manually are left alone
 - Restores all muted audio on exit or sign-out
 - Optional start with Windows
+- Shows each program's window title next to its name
+- English / Traditional Chinese UI, chosen automatically from the Windows display language
 
 ### Download
 
@@ -56,6 +58,8 @@ Windows 系統匣小工具：設定一份程式清單，當這些程式**不是�
 - 只解除由 FocusMute 自己設定的靜音，不會動到你手動靜音的程式
 - 結束程式或登出時自動還原所有靜音
 - 可設定開機自動啟動
+- 清單顯示每個程式的視窗標題，方便辨認
+- 介面支援英文 / 繁體中文，依 Windows 顯示語言自動切換
 
 ### 下載
 

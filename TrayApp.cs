@@ -15,13 +15,13 @@ internal sealed class TrayApp : ApplicationContext
 
     public TrayApp()
     {
-        _enabledItem = new ToolStripMenuItem("啟用", null, (_, _) => SetEnabled(!_config.Enabled));
+        _enabledItem = new ToolStripMenuItem(Strings.MenuEnabled, null, (_, _) => SetEnabled(!_config.Enabled));
 
         var menu = new ContextMenuStrip();
-        menu.Items.Add("設定...", null, (_, _) => ShowSettings());
+        menu.Items.Add(Strings.MenuSettings, null, (_, _) => ShowSettings());
         menu.Items.Add(_enabledItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("結束", null, (_, _) => ExitThread());
+        menu.Items.Add(Strings.MenuExit, null, (_, _) => ExitThread());
 
         _tray = new NotifyIcon { ContextMenuStrip = menu, Visible = true };
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowSettings(); };
@@ -51,8 +51,8 @@ internal sealed class TrayApp : ApplicationContext
         _enabledItem.Checked = _config.Enabled;
         _tray.Icon = _config.Enabled ? _iconOn : _iconOff;
         _tray.Text = _config.Enabled
-            ? $"FocusMute：啟用（{_config.Processes.Count} 個程式）"
-            : "FocusMute：已停用";
+            ? Strings.TrayOn(_config.Processes.Count)
+            : Strings.TrayOff;
         _muter.Update(_config);
     }
 

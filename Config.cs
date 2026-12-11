@@ -8,6 +8,11 @@ internal sealed class Config
     public bool Enabled { get; set; } = true;
     public List<string> Processes { get; set; } = new();
 
+    /// <summary>正規化程式名稱 → 最後看到的視窗標題（僅供顯示）。</summary>
+    public Dictionary<string, string> Titles { get; set; } = new();
+
+    public string? GetTitle(string process) => Titles.GetValueOrDefault(Normalize(process));
+
     private static readonly string Dir =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FocusMute");
     private static readonly string FilePath = Path.Combine(Dir, "config.json");

@@ -8,7 +8,7 @@ internal static class Program
         using var mutex = new Mutex(true, @"Local\FocusMute_SingleInstance", out bool created);
         if (!created)
         {
-            MessageBox.Show("FocusMute 已經在執行中（請查看右下角系統匣）。", "FocusMute",
+            MessageBox.Show(Strings.AlreadyRunning, "FocusMute",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
